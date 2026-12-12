@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "BryceScene": {
+      "title": "BryceScene",
+      "description": "A user-authored Bryce 3D Studio scene containing camera settings, sky/atmosphere configuration, 3D primitives/CSG/terrains/lights, and a Nano-Preview thumbnail.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the scene owner."
+        },
+        "name": {
+          "type": "string",
+          "description": "User-defined scene title (1 to 80 characters)."
+        },
+        "objectCount": {
+          "type": "integer",
+          "description": "Number of 3D objects in the scene (0 to 64)."
+        },
+        "camera": {
+          "type": "object",
+          "description": "Camera pose, projection mode, and field of view."
+        },
+        "sky": {
+          "type": "object",
+          "description": "Sun/Moon celestial coordinates, haze, fog, clouds, and sky gradient colors."
+        },
+        "objects": {
+          "type": "array",
+          "description": "List of 3D scene objects (primitives, CSG roles, materials, quantized heightmaps, lights)."
+        },
+        "thumbnailBase64": {
+          "type": "string",
+          "description": "Optional Base64-encoded Nano-Preview thumbnail image."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation and update."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "objectCount",
+        "camera",
+        "sky",
+        "objects",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/scenes/{sceneId}": {
+      "schema": {
+        "$ref": "#/entities/BryceScene"
+      },
+      "description": "Per-user private collection of saved Bryce 3D scenes synced across devices."
+    }
+  }
+}

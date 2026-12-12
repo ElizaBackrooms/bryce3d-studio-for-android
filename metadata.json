@@ -1,0 +1,6 @@
+{
+  "name": "Bryce 3D Studio",
+  "description": "Classic Bryce 3D landscape, Boolean CSG, fractal terrain, material, sky, and progressive raytracing studio with cloud-synced scenes.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

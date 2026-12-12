@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprint for BryceScene
+    function isValidScene(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 80 &&
+             data.objectCount is int &&
+             data.objectCount >= 0 &&
+             data.objectCount <= 64 &&
+             data.camera is map &&
+             data.camera.size() <= 20 &&
+             data.sky is map &&
+             data.sky.size() <= 25 &&
+             data.objects is list &&
+             data.objects.size() <= 64 &&
+             data.objects.size() == data.objectCount &&
+             (data.objects.size() == 0 || data.objects[0] is map) &&
+             (!('thumbnailBase64' in data) || (data.thumbnailBase64 is string && data.thumbnailBase64.size() <= 80000)) &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // Per-user Bryce 3D Scenes subcollection
+    match /users/{userId}/scenes/{sceneId} {
+      // Single-document read enforces path variable hardening
+      allow get: if isOwner(userId) && isValidId(sceneId);
+
+      // User-scoped subcollection list query (no existing() access so empty collections succeed)
+      allow list: if isOwner(userId);
+
+      // Create enforces strict required/allowed keys, ID regex, ownership, and schema validation
+      allow create: if isOwner(userId) &&
+                       isValidId(sceneId) &&
+                       incoming().keys().hasAll(['userId', 'name', 'objectCount', 'camera', 'sky', 'objects', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'name', 'objectCount', 'camera', 'sky', 'objects', 'thumbnailBase64', 'createdAt', 'updatedAt']) &&
+                       isValidScene(incoming(), userId);
+
+      // Action-based update wrapped with isValidScene() and immutable field guards
+      allow update: if isOwner(userId) &&
+                       isValidId(sceneId) &&
+                       isValidScene(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Save full scene edits
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'objectCount', 'camera', 'sky', 'objects', 'thumbnailBase64', 'updatedAt']) ||
+                         // Action 2: Rename scene only
+                         incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+                       );
+
+      // Delete enforces owner and valid document ID
+      allow delete: if isOwner(userId) && isValidId(sceneId);
+    }
+  }
+}

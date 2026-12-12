@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Bryce 3D Studio</string>
+    <string name="studio_tagline">Fractal Terrains · Boolean CSG · Progressive Raytracer</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="continue_offline">Continue Offline</string>
+    <string name="offline_mode_note">Offline mode saves scenes locally on this device with no sign-in required.</string>
+    <string name="sign_in_subtitle">Sync your 3D worlds, fractal terrains, and custom materials securely across devices.</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="tab_create">CREATE</string>
+    <string name="tab_edit">EDIT</string>
+    <string name="tab_sky_fog">SKY &amp; FOG</string>
+    <string name="scenes_library">Cloud Scenes</string>
+    <string name="save_scene">Save</string>
+    <string name="render_scene">Render</string>
+    <string name="stop_render">Stop</string>
+    <string name="wireframe_mode">Wireframe</string>
+    <string name="export_png">Export PNG</string>
+    <string name="share_render">Share</string>
+    <string name="terrain_lab">Terrain Lab</string>
+    <string name="material_lab">Material Lab</string>
+    <string name="sky_lab">Sky &amp; Fog Lab</string>
+    <string name="scene_objects">Objects</string>
+    <string name="nano_preview">Nano Preview</string>
+    <string name="camera_trackball">Camera Trackball</string>
+    <string name="sun_trackball">Sun Trackball</string>
+</resources>
